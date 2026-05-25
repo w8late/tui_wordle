@@ -16,6 +16,10 @@ impl<'a> Guesser<'a> {
         }
     }
 
+    pub fn compare_guess(self, guess: &str) -> &str {
+
+    }
+
     pub fn max_word_length(mut self, len: usize ) -> Self {
         self.max_word_len = len;
         self

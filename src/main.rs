@@ -21,10 +21,9 @@ fn main() {
                 .on_edit(|s, text, _cursor| {
 
                     s.call_on_name("entry", |view: &mut EditView| {
-                        view.set_content(text.to_lowercase());
+                        let filtered = text.chars().filter(|c| c.is_alphabetic()).collect::<String>();
+                        view.set_content(filtered.to_lowercase());
                     }).unwrap();
-
-                    
                 })
                 .on_submit(  {
                     let guesser =  Arc::clone(&am_guesser);
@@ -32,8 +31,10 @@ fn main() {
                     move |s, text| {
                         let mut guesser = guesser.lock().unwrap();
                         s.call_on_name(&guesser.guesses.len().to_string(), |view: &mut TextView| {
+                            if text.len() < guesser.max_word_len  { return; }
+                            
                             view.set_content(text);
-                            guesser.guesses.push(String::from(text));
+                            if guesser.guesses.len() < guesser.max_guess_len - 1 { guesser.guesses.push(String::from(text)); }
                         }).unwrap();
 
                         s.call_on_name("entry", |view: &mut EditView| {
