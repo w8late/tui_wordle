@@ -30,11 +30,11 @@ fn main() {
                     
                     move |s, text| {
                         let mut guesser = guesser.lock().unwrap();
-                        s.call_on_name(&guesser.guesses.len().to_string(), |view: &mut TextView| {
+                        s.call_on_name(&guesser.g_count.to_string(), |view: &mut TextView| {
                             if text.len() < guesser.max_word_len  { return; }
-                            
-                            view.set_content(text);
-                            if guesser.guesses.len() < guesser.max_guess_len - 1 { guesser.guesses.push(String::from(text)); }
+
+                            view.set_content(guesser.build_styled_string(text));
+                            if guesser.g_count < guesser.max_guess_len - 1 { guesser.g_count +=1; }
                         }).unwrap();
 
                         s.call_on_name("entry", |view: &mut EditView| {
@@ -43,7 +43,7 @@ fn main() {
                     }
                 })
                 .with_name("entry")
-                .fixed_width(am_guesser.lock().unwrap().max_word_len+1);
+                .fixed_width(mwl+3);
     
     let layout  = (0..mgl).fold(LinearLayout::vertical(), |ll, i|
         ll.child(TextView::new(" ").with_name(i.to_string()))
