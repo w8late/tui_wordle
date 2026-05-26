@@ -1,1 +1,2 @@
-pub mod guesser;
+mod guesser;
+pub use crate::game::guesser::Guesser;
