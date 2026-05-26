@@ -58,13 +58,10 @@ impl Guesser {
         styled
     }
 
-    pub fn max_word_length(mut self, len: usize ) -> Self {
-        self.max_word_len = len;
-        self
-    }
-
+    //sets guess_len AND word_len ... why?
     pub fn max_guesses(mut self, len: usize) -> Self {
         self.max_guess_len = len;
+        self.max_word_len = self.word_to_guess.len();
         self
     }
 }
@@ -73,7 +70,6 @@ impl Default for Guesser {
     fn default() -> Self {
         //TODO! use a random word as the default 
         Guesser::new(get_random_word("assets/words.txt"))
-            .max_word_length(5)
             .max_guesses(6)
     }
 }
