@@ -1,14 +1,17 @@
+use rand::prelude::*;
+use std::{fs::File, io::{self, BufRead}};
+
 use cursive::{theme::{BaseColor, ColorStyle, Style}, utils::markup::StyledString};
 
-pub struct Guesser<'a> {
-    word_to_guess: &'a str,
+pub struct Guesser {
+    word_to_guess: String,
     pub max_word_len: usize,
     pub max_guess_len: usize,
     pub g_count: usize,  
 }
 
-impl<'a> Guesser<'a> {
-    pub fn new(word_to_guess: &'a str) -> Self {
+impl Guesser {
+    pub fn new(word_to_guess: String) -> Self {
         Self {
             word_to_guess,
             g_count: 0,
@@ -20,7 +23,7 @@ impl<'a> Guesser<'a> {
     pub fn build_styled_string(&self, guess: &str) -> StyledString {
         use BaseColor::*;
        
-        let mut wtg = String::from(self.word_to_guess); //copy of word to guess
+        let mut wtg = self.word_to_guess.clone(); //copy of word to guess
         let mut to_remove =  Vec::new(); // indices to remove from wtg 
 
         //first pass: remove any letters from wtg that are correct
@@ -66,11 +69,24 @@ impl<'a> Guesser<'a> {
     }
 }
 
-impl<'a> Default for Guesser<'a> {
+impl Default for Guesser {
     fn default() -> Self {
         //TODO! use a random word as the default 
-        Guesser::new("apple")
+        Guesser::new(get_random_word("assets/words.txt"))
             .max_word_length(5)
             .max_guesses(6)
     }
+}
+
+fn get_random_word(filename: &str) -> String  {
+    let count: usize;
+    {
+        let file = File::open(filename).expect(&format!("Could not open file {}", filename));
+        let lines = std::io::Result::Ok(io::BufReader::new(file).lines()).expect("Could not read lines");
+        count = lines.count();
+    }
+    let file = File::open(filename).expect(&format!("Could not open file {}", filename));
+    let mut lines = std::io::Result::Ok(io::BufReader::new(file).lines()).expect("Could not read lines");
+    let mut rng = rand::rng();
+    lines.nth(rng.random_range(0..count)).unwrap().expect("idk")
 }

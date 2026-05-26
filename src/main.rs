@@ -7,8 +7,8 @@ mod game;
 use game::Guesser;
 
 fn main() {
-    //let guesser = Guesser::default();
-    let guesser = Guesser::new("pzazz").max_guesses(6).max_word_length(5);
+    let guesser = Guesser::default();
+    //let guesser = Guesser::new("pzazz").max_guesses(6).max_word_length(5);
     let mwl = guesser.max_word_len;
     let mgl = guesser.max_guess_len;
     let am_guesser = Arc::new(Mutex::new(guesser)); //thread safety ig
@@ -57,6 +57,7 @@ fn main() {
     siv.add_layer(Dialog::around(layout
         .child(TextView::new((0..mwl+1).map(|_| "~").collect::<String>()))
         .child(entry)).title("WORDLE").padding_left(2));
+
 
     siv.run();
 }
