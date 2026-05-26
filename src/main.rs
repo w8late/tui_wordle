@@ -41,15 +41,19 @@ fn main() {
                             
                         }).unwrap();
 
-                        if guesser.solved {
-                            s.add_layer(Dialog::text("You Won!")
-                                .title("WINNER!")
-                                .button("Quit", |s| s.quit()));
-                        }
+                        //if the game isnt solved by the last guess, you lost
                         if guesser.g_count < guesser.max_guess_len - 1 { guesser.g_count +=1; }
                         else {
                             s.add_layer(Dialog::text(format!("You Lost! The word was {}", guesser.word_to_guess))
                                 .title("GAME OVER")
+                                .button("Quit", |s| s.quit()));
+                        }
+                        //if the game is solved, you won
+                        if guesser.solved {
+                            //the layer under this will say you lost on the last guess
+                            if guesser.g_count == guesser.max_word_len { s.pop_layer(); }
+                            s.add_layer(Dialog::text("You Won!")
+                                .title("WINNER!")
                                 .button("Quit", |s| s.quit()));
                         }
                         
