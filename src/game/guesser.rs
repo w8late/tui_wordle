@@ -6,6 +6,7 @@ pub struct Guesser<'a> {
     pub max_word_len: usize,
     pub max_guess_len: usize,
     pub g_count: usize,
+    
 }
 
 impl<'a> Guesser<'a> {
@@ -20,21 +21,35 @@ impl<'a> Guesser<'a> {
 
     pub fn build_styled_string(&self, guess: &str) -> StyledString {
         use BaseColor::*;
-        let mut text = StyledString::new();
+       
+        let mut wtg = String::from(self.word_to_guess);
+        let mut to_remove =  Vec::new();
+        for (i, c) in guess.char_indices() {
+            if wtg.chars().nth(i).unwrap() == c {
+                to_remove.push(i);
+            }
+        }
+
+        for i in to_remove.iter().rev() {
+            wtg.remove(*i);
+        }
+
+        let mut styled = StyledString::new();
         for (i, c) in guess.char_indices() {
             let mut s = Style::highlight();
             s.color = ColorStyle::front(Black);
             
-            if self.word_to_guess.contains(c) {
+            if wtg.contains(c) {
                 s.color = ColorStyle::front(Yellow);
+                wtg.remove(wtg.find(c).unwrap());
             }
 
             if self.word_to_guess.chars().nth(i).unwrap() == c {
                 s.color = ColorStyle::front(Green);
             }
-            text.append_styled(c.to_string(), s);
+            styled.append_styled(c.to_string(), s);
         }
-        text
+        styled
     }
 
     pub fn max_word_length(mut self, len: usize ) -> Self {
