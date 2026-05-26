@@ -38,8 +38,20 @@ fn main() {
                             if text.len() < guesser.max_word_len  { return; }
 
                             view.set_content(guesser.build_styled_string(text));
-                            if guesser.g_count < guesser.max_guess_len - 1 { guesser.g_count +=1; }
+                            
                         }).unwrap();
+
+                        if guesser.solved {
+                            s.add_layer(Dialog::text("You Won!")
+                                .title("WINNER!")
+                                .button("Quit", |s| s.quit()));
+                        }
+                        if guesser.g_count < guesser.max_guess_len - 1 { guesser.g_count +=1; }
+                        else {
+                            s.add_layer(Dialog::text(format!("You Lost! The word was {}", guesser.word_to_guess))
+                                .title("GAME OVER")
+                                .button("Quit", |s| s.quit()));
+                        }
                         
                         //finally clear the input
                         s.call_on_name("entry", |view: &mut EditView| {

@@ -1,10 +1,11 @@
 use cursive::{theme::{BaseColor, ColorStyle, Style}, utils::markup::StyledString};
 
 pub struct Guesser<'a> {
-    word_to_guess: &'a str,
+    pub word_to_guess: &'a str,
     pub max_word_len: usize,
     pub max_guess_len: usize,
-    pub g_count: usize,  
+    pub g_count: usize, 
+    pub solved: bool, 
 }
 
 impl<'a> Guesser<'a> {
@@ -14,10 +15,11 @@ impl<'a> Guesser<'a> {
             g_count: 0,
             max_word_len: 0,
             max_guess_len: 0,
+            solved: false,
         }
     }
 
-    pub fn build_styled_string(&self, guess: &str) -> StyledString {
+    pub fn build_styled_string(&mut self, guess: &str) -> StyledString {
         use BaseColor::*;
        
         let mut wtg = String::from(self.word_to_guess); //copy of word to guess
@@ -35,6 +37,7 @@ impl<'a> Guesser<'a> {
 
         //second pass: actually style guess
         let mut styled = StyledString::new();
+        let mut correct_chars = 0;
         for (i, c) in guess.char_indices() {
             let mut s = Style::highlight();
             s.color = ColorStyle::front(Black); //by default, assume the letter isn't even in the word
@@ -48,9 +51,12 @@ impl<'a> Guesser<'a> {
             //if it is correct highlight the letter as green
             if self.word_to_guess.chars().nth(i).unwrap() == c {
                 s.color = ColorStyle::front(Green);
-                //TODO! if all letters are correct, then end the game
+                correct_chars += 1;
             }
             styled.append_styled(c.to_string(), s);
+        }
+        if correct_chars == self.word_to_guess.len() {
+            self.solved = true;
         }
         styled
     }
